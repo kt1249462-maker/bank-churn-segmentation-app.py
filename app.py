@@ -38,10 +38,10 @@ def rates(data, col):
     g["Share of churn"] = g.Churned / max(data.Exited.sum(), 1)
     return g
 
-def bar(data, col):
+def bar(data, col, key=None):
     fig = px.bar(rates(data, col), x=col, y="Rate", hover_data=["Customers", "Churned"], text_auto=".1%")
     fig.update_yaxes(tickformat=".0%", title="Churn rate")
-    st.plotly_chart(fig)
+    st.plotly_chart(fig, key=key)
 
 t1, t2, t3, t4, t5 = st.tabs(["Overview", "Geography", "Age & tenure", "High-value", "Drill-down"])
 
@@ -76,7 +76,7 @@ with t4:
     b.metric("High-value churn ratio", pct(h.Exited.mean()))
     c.metric("Balance held by churners", f"{lost.Balance.sum()/1e6:,.1f} M")
     if not h.empty:
-        bar(h, "Geography")
+        bar(h, "Geography", key="premium_geo")
         st.plotly_chart(px.scatter(h, x="EstimatedSalary", y="Balance", color=h.Exited.map({0: "Retained", 1: "Churned"}), opacity=.6))
         st.dataframe(lost.sort_values("Balance", ascending=False), hide_index=True)
 
